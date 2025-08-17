@@ -38,7 +38,10 @@ export default function NewServicePage() {
   const form = useForm<z.infer<typeof serviceFormSchema>>({
     resolver: zodResolver(serviceFormSchema),
     defaultValues: {
+      name: '',
       branch: 'main',
+      type: undefined,
+      runCommand: '',
     },
   });
 
