@@ -17,6 +17,16 @@ const serviceFormSchema = z.object({
   type: z.enum(['static-site', 'docker-app', 'buildpack-app'], {
     required_error: 'You need to select a service type.',
   }),
+  branch: z.string().min(1, 'Branch is required.'),
+  runCommand: z.string().optional(),
+}).refine(data => {
+  if ((data.type === 'docker-app' || data.type === 'buildpack-app') && !data.runCommand) {
+    return false;
+  }
+  return true;
+}, {
+  message: 'Run command is required for this service type.',
+  path: ['runCommand'],
 });
 
 export default function NewServicePage() {
@@ -27,7 +37,12 @@ export default function NewServicePage() {
 
   const form = useForm<z.infer<typeof serviceFormSchema>>({
     resolver: zodResolver(serviceFormSchema),
+    defaultValues: {
+      branch: 'main',
+    },
   });
+
+  const serviceType = form.watch('type');
 
   function onSubmit(values: z.infer<typeof serviceFormSchema>) {
     toast({
@@ -59,6 +74,19 @@ export default function NewServicePage() {
                     <FormLabel>Service Name</FormLabel>
                     <FormControl>
                       <Input placeholder="e.g., frontend, api-gateway" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="branch"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Branch</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., main, develop" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -100,6 +128,21 @@ export default function NewServicePage() {
                   </FormItem>
                 )}
               />
+              {(serviceType === 'docker-app' || serviceType === 'buildpack-app') && (
+                 <FormField
+                  control={form.control}
+                  name="runCommand"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Run Command</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., npm start, ./my-app" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
               <Button type="submit">Create Service</Button>
             </form>
           </Form>
