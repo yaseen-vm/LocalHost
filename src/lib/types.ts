@@ -10,7 +10,7 @@ export type Project = {
 export type ServiceType = 'static-site' | 'docker-app' | 'buildpack-app';
 
 export type Service = {
-  id: string;
+  id:string;
   name: string;
   type: ServiceType;
   projectId: string;
@@ -18,6 +18,7 @@ export type Service = {
   lastDeployed: string;
   url: string;
   deployments: Deployment[];
+  domains: Domain[];
 };
 
 export type DeploymentStatus = 'pending' | 'active' | 'failed' | 'queued' | 'building' | 'succeeded';
@@ -48,4 +49,11 @@ export type User = {
   name: string;
   email: string;
   avatarUrl: string;
+};
+
+export type Domain = {
+  id: string;
+  name: string;
+  status: 'connected' | 'pending' | 'error';
+  serviceId: string;
 };

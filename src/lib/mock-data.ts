@@ -1,4 +1,4 @@
-import type { Project, Service, Deployment, User } from './types';
+import type { Project, Service, Deployment, User, Domain } from './types';
 
 export const mockUser: User = {
   id: 'user-1',
@@ -6,6 +6,20 @@ export const mockUser: User = {
   email: 'alex@example.com',
   avatarUrl: 'https://placehold.co/100x100.png',
 };
+
+const domain1: Domain = {
+  id: 'dom-1',
+  name: 'docs.my-company.com',
+  status: 'connected',
+  serviceId: 'svc-1',
+}
+
+const domain2: Domain = {
+  id: 'dom-2',
+  name: 'api.my-company.com',
+  status: 'pending',
+  serviceId: 'svc-2',
+}
 
 const deployment1: Deployment = {
   id: 'dep-1',
@@ -49,6 +63,7 @@ const service1: Service = {
   lastDeployed: '2023-10-26T10:00:00Z',
   url: 'https://my-docs.localtest.me',
   deployments: [deployment1, deployment2],
+  domains: [domain1],
 };
 
 const service2: Service = {
@@ -60,6 +75,7 @@ const service2: Service = {
   lastDeployed: '2023-10-26T11:00:00Z',
   url: 'https://api.localtest.me',
   deployments: [deployment3],
+  domains: [domain2],
 };
 
 const service3: Service = {
@@ -71,6 +87,7 @@ const service3: Service = {
   lastDeployed: '2023-10-26T12:00:00Z',
   url: 'https://webapp.localtest.me',
   deployments: [],
+  domains: [],
 };
 
 export const mockProjects: Project[] = [

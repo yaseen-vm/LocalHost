@@ -6,12 +6,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { ArrowUpRight, GitCommit, Rocket } from 'lucide-react';
-import type { Deployment, DeploymentStatus } from '@/lib/types';
+import { ArrowUpRight, GitCommit, Rocket, Trash2 } from 'lucide-react';
+import type { Deployment, DeploymentStatus, Domain } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { LogViewer } from '@/components/log-viewer';
 import { MetricsChart } from '@/components/metrics-chart';
 import { DeploymentDiffDialog } from '@/components/deployment-diff-dialog';
+import { Input } from '@/components/ui/input';
 
 function getDeploymentBadgeClass(status: DeploymentStatus) {
   return {
@@ -21,6 +22,14 @@ function getDeploymentBadgeClass(status: DeploymentStatus) {
     pending: 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-900/20 dark:text-gray-300 dark:border-gray-700/50',
     queued: 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-300 dark:border-yellow-700/50',
     building: 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-300 dark:border-yellow-700/50 animate-pulse',
+  }[status];
+}
+
+function getDomainStatusBadgeClass(status: Domain['status']) {
+  return {
+    connected: 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/20 dark:text-green-300 dark:border-green-700/50',
+    pending: 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-300 dark:border-yellow-700/50',
+    error: 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-700/50',
   }[status];
 }
 
@@ -50,6 +59,7 @@ export default function ServiceDetailsPage({ params }: { params: { projectId: st
         <TabsList className="mb-4">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="deployments">Deployments</TabsTrigger>
+          <TabsTrigger value="domains">Domains</TabsTrigger>
           <TabsTrigger value="logs">Logs</TabsTrigger>
           <TabsTrigger value="metrics">Metrics</TabsTrigger>
           <TabsTrigger value="settings">Settings</TabsTrigger>
@@ -135,6 +145,51 @@ export default function ServiceDetailsPage({ params }: { params: { projectId: st
               </Table>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="domains">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Manage Domains</CardTitle>
+                    <CardDescription>Add and configure custom domains for this service.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    <div className="space-y-2">
+                        <h4 className="font-medium">Add a new domain</h4>
+                        <div className="flex gap-2">
+                            <Input placeholder="e.g., my-app.com" />
+                            <Button>Add Domain</Button>
+                        </div>
+                    </div>
+                     <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Domain</TableHead>
+                                <TableHead>Status</TableHead>
+                                <TableHead><span className="sr-only">Actions</span></TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {service.domains.map((domain) => (
+                                <TableRow key={domain.id}>
+                                    <TableCell className="font-medium">{domain.name}</TableCell>
+                                    <TableCell>
+                                        <Badge variant="outline" className={cn('capitalize', getDomainStatusBadgeClass(domain.status))}>
+                                            {domain.status}
+                                        </Badge>
+                                    </TableCell>
+                                    <TableCell className="text-right">
+                                        <Button variant="ghost" size="icon">
+                                            <Trash2 className="h-4 w-4" />
+                                            <span className="sr-only">Delete domain</span>
+                                        </Button>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
         </TabsContent>
         
         <TabsContent value="logs">
